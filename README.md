@@ -2,9 +2,18 @@
 
 Claude-Queue Background Task Manager. Run named async executors inline or on Celery workers, with Redis for task state, queues, and events.
 
+[![PyPI version](https://img.shields.io/pypi/v/clauq-btm)](https://pypi.org/project/clauq-btm/)
+[![Python](https://img.shields.io/pypi/pyversions/clauq-btm)](https://pypi.org/project/clauq-btm/)
+
+Install from [PyPI](https://pypi.org/project/clauq-btm/0.1.0/):
+
 ```bash
 pip install clauq-btm
-# or, from this repo:
+```
+
+From this repo:
+
+```bash
 pip install -e .
 ```
 
