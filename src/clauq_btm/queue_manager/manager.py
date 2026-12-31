@@ -4,12 +4,10 @@ import asyncio
 import json
 import logging
 import time
-from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import (
     TYPE_CHECKING,
     Any,
-    AsyncIterator,
     Dict,
     List,
     Optional,
@@ -305,34 +303,18 @@ class CeleryQueueManager:
 
         return task
 
-    @asynccontextmanager
-    async def subscribe(self, queue_id: str) -> AsyncIterator[EventSubscription]:
+    def get_subscription(self, queue_id: Optional[str] = None) -> EventSubscription:
         self._ensure_started()
         assert self._redis is not None
 
-        channel = get_events_channel(queue_id)
-        subscription = RedisEventSubscription(self._redis, channel)
+        if queue_id is None:
+            return RedisEventSubscription(
+                self._redis,
+                ALL_EVENTS_CHANNEL,
+                pattern=True,
+            )
 
-        try:
-            yield subscription
-        finally:
-            await subscription.close()
-
-    @asynccontextmanager
-    async def subscribe_all(self) -> AsyncIterator[EventSubscription]:
-        self._ensure_started()
-        assert self._redis is not None
-
-        subscription = RedisEventSubscription(
-            self._redis,
-            ALL_EVENTS_CHANNEL,
-            pattern=True,
-        )
-
-        try:
-            yield subscription
-        finally:
-            await subscription.close()
+        return RedisEventSubscription(self._redis, get_events_channel(queue_id))
 
     async def is_healthy(self) -> bool:
         if not self._started or self._redis is None:

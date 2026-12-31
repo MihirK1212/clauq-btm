@@ -1,3 +1,38 @@
+"""
+Claude-Queue Background Task Manager (clauq_btm)
+
+IMPORTANT: For distributed execution (Celery), executors must be pre-registered
+at application initialization time. The same module that registers executors
+must be imported by both API servers and Celery workers.
+
+Setup Option 1:
+    clauq = ClauqBTM(redis_url='redis://localhost:6379/0')
+
+    task_manager = clauq.setup(executors={
+        'process_data': {'executor': process_fn, 'post_execution': callback_fn},
+    })
+
+    # For Celery workers (only after setup is complete)
+    celery_app = clauq.celery_app
+
+Setup Option 2:
+    clauq = ClauqBTM(redis_url='redis://localhost:6379/0')
+
+    clauq.register_executor("process_data", process_fn)
+
+    task_manager = clauq.setup()
+
+
+Setup Option 3:
+    clauq = ClauqBTM(redis_url='redis://localhost:6379/0')
+
+    @clauq.exectuor_registry.register_executor("process_data")
+    def process_fn(task: ClauqBTMTask) -> Any:
+        return "Hello, world!"
+
+    task_manager = clauq.setup()
+"""
+
 from __future__ import annotations
 
 import logging
@@ -15,9 +50,10 @@ from clauq_btm.task_manager import (
 )
 
 if TYPE_CHECKING:
+    from celery import Celery
+
     from clauq_btm.queue_manager import CeleryQueueManager
     from clauq_btm.schemas import ClauqBTMTask
-    from celery import Celery
 
 
 logger = logging.getLogger(__name__)

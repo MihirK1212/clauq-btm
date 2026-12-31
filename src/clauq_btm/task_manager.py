@@ -5,8 +5,8 @@ from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any, AsyncIterator, Awaitable, Callable, Dict, Optional
 from uuid import uuid4
 
-from clauq_btm.schemas import ClauqBTMTask, TaskStatus
 from clauq_btm.locking import InMemoryLockManager
+from clauq_btm.schemas import ClauqBTMTask, TaskStatus
 
 if TYPE_CHECKING:
     from clauq_btm.events.sub import EventSubscription
@@ -177,12 +177,11 @@ class BTMTaskManager:
                 "Event subscription is not available because queue manager setup failed."
             )
 
-        if queue_id is not None:
-            async with self._queue_manager.subscribe(queue_id) as subscription:
-                yield subscription
-        else:
-            async with self._queue_manager.subscribe_all() as subscription:
-                yield subscription
+        subscription = self._queue_manager.get_subscription(queue_id)
+        try:
+            yield subscription
+        finally:
+            await subscription.close()
 
     def _create_task(
         self,
